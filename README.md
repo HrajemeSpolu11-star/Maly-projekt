@@ -27,3 +27,22 @@ Zjemnění vykreslení, plynulost na Androidu, přirozenější sesuv a soudržn
 
 ## Nasazení a dodatečné ověření
 Cloudflare Worker `maly-projekt`: https://maly-projekt.hernipuls.workers.dev/ — nasazen statický index.html z main přes API. Automatická synchronizace GitHub–Cloudflare zatím není nastavena. Prohlížeč Cloudflare nemá WebGL, proto byla doplněna Canvas projekce. Po opětovném nasazení byl v prohlížeči ověřen výběr skutečné buňky [25,12,25], nabrání 24 buněk (10,125 l), vysypání všech 24 na jiné místo a 100% bilance zeminy. UI potvrdilo vysypání a nezobrazilo chybu. Test využil volání herní akce a tlačítka režimu; fyzické dotykové ovládání ani plynulost na Androidu zatím nebyly ověřeny. WebGL větev nebyla ověřena na skutečném GPU.
+
+
+## Verze 0.2.0 — jemnější objemová zemina a grafika (18. 12. 2026)
+
+Aktuální verze nahrazuje výše popsané parametry 0.1.0; předchozí text zůstává jako historie.
+- Simulační mřížka 72 × 48 × 72 = 248 832 buněk, hrana 5 cm, 18 vrstev hlíny, 3,6 × 3,6 m, hloubka 90 cm. 93 312 buněk zeminy = 11 664 l; lopata 80 buněk = 10 l. Objem terénu + lopaty se nemění.
+- Kopání využívá prostorový tvar záběru a odkryté buňky, volná zemina padá a sesouvá se v osmi směrech, diagonální pohyb respektuje boční překážky. Lokální model opory stěn umožňuje odtrhnutí nepodepřených částí. Suchá, kyprá, vlhká zemina mají odlišné heuristiky soudržnosti a sesuvu, vlhkost je globální parametr, nikoli simulace vody.
+- Povrchová síť inspirovaná Surface Nets: průměr průsečíků na hranách buněk, spojité trojúhelníky, normály z lokálního rozložení materiálu. Hladší vzhled bez kreslení samostatných kostek. Objemová bilance se týká simulačních buněk, nikoli přesného integrálu vyhlazené sítě. Výběr místa stále vzorkuje objemový paprsek. Vizuální síť se regeneruje při změnách, prázdné vrstvy nad terénem se vynechávají.
+- Procedurální barevná variace, vrstvy hlíny, lokální stínování, barevná reakce na vlhkost, jemné zrnění ve WebGL, měkký stín pod terénem v náhradním Canvas rendereru. Upravené výchozí přiblížení. SVG lopata s kovovým a dřevěným vzhledem se animuje u místa zásahu; částečky hlíny s gravitací jsou vizuální efekty, ne druhý fyzikální model. Lopata není fyzikální těleso s kolizemi.
+- Nadále bez externích knihoven, placeného API nebo GitHub Actions. Cloudflare přímé nasazení statických souborů z main, automatická synchronizace zatím není nastavena.
+
+### Zdroje inspirace (bez převzetí zdrojového kódu)
+- https://github.com/mikolalysenko/isosurface — povrchová síť a další metody polygonizace.
+- https://github.com/MaxBittker/sandspiel — buněčná simulace sypkých materiálů.
+- https://github.com/bonsairobo/fast-surface-nets-rs — princip aproximace povrchu.
+
+### Ověření
+Před grafickým doladěním prošly 240 cyklů kopání/vysypání napříč třemi režimy vlhkosti, kontrola kapacity, objemu, ochrana podkladu, reset, sesuv (205 přesunů v prvním testu). Počáteční síť: 15 842 vrcholů, 31 680 trojúhelníků, každá neorientovaná hrana sdílena právě dvěma trojúhelníky; po editaci 31 960 trojúhelníků. Test.mjs byl upraven pro nový model. Po nasazení ověřeny v Cloudflare Browser Rendering kopání a vysypání 80 buněk na ploše 900 × 700; po finálním grafickém doladění zopakováno na viewportu 390 × 844: 80 buněk nabráno, 0 zbývá v lopatě, bilance 100 %, 32 056 trojúhelníků, všechny souřadnice konečné, bez hlášené chyby. Zobrazení desktopu před doladěním bylo zkontrolováno snímkem. Testy prohlížeče volaly herní akce a tlačítko režimu, nikoli skutečné dotykové gesto. WebGL na fyzickém GPU, rychlost na Androidu, skutečná mechanika lopaty, realistická geotechnická kalibrace a fotorealistický materiál nejsou ověřené/hotové. 
+Žádné nové herní systémy mimo zeminu a její ovládání nebyly přidány.
